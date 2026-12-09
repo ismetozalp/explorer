@@ -2,6 +2,18 @@
 
 All notable changes to the Explorer Cockpit plugin are recorded here.
 
+## 4.4.2
+
+- **No more white flash when opening Explorer in a dark Cockpit.** Explorer now
+  paints the correct background before its stylesheets load (and keeps the UI
+  hidden until it's ready), so a dark session no longer flashes white on open.
+  **"Follow system" now follows Cockpit's own theme** (its `shell:style`), not
+  just the OS — so a dark Cockpit on a light OS stays dark. A startup-error
+  fallback also shows a message instead of a blank pane if loading ever fails.
+  (Thanks to @Whatevser — PR #3.)
+- Internal: tightened the new startup unit test so it exercises the real
+  success path.
+
 ## 4.4.1
 
 - **Resizable AI-view columns.** Drag the divider on the inner edge of the repo

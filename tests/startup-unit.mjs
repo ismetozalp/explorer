@@ -47,6 +47,7 @@ function setup(savedTabs, fromStorage = false) {
         _initDeepLink() {},
         _handleDeepLink() {},
         _loadCustomActions() {},
+        _loadBuiltinActions() {},
         $watch() {},
         $nextTick(fn) { ticks.push(fn); },
         _buildTab(path) { return { id: path, path, kind: 'dir' }; },
@@ -73,7 +74,7 @@ test('startup waits for settings and Alpine bindings before revealing the tabs',
         tmuxTitles: { work: 'Work terminal' }, agentTabs: [{ path: '/work' }],
     };
     for (const state of [undefined, saved, legacy]) {
-        const { app, classes, settings, ticks } = setup(state, state === legacy);
+        const { app, classes, error, settings, ticks } = setup(state, state === legacy);
         const init = app.init();
         await Promise.resolve();
         assert.equal(classes.has('explorer-loading'), true);
@@ -92,6 +93,10 @@ test('startup waits for settings and Alpine bindings before revealing the tabs',
             assert.equal(app._savedAgentData.agentTabs[0].path, legacy.agentTabs[0].path);
         }
 
+        // A successful startup must NOT have shown the error fallback — this is
+        // what proves init() reached its real success tail ($watch / extensions /
+        // deep-link) rather than throwing partway and being caught.
+        assert.equal(error.hidden, true);
         assert.equal(ticks.length, 1);
         ticks[0]();
         assert.equal(classes.has('explorer-loading'), false);
