@@ -254,18 +254,49 @@ exception (or replace the cert later via `/etc/cockpit/ws-certs.d/`).
 
 ### 2. Install the explorer plugin
 
-Same procedure on every distro. From the unpacked source folder:
+Same procedure on every distro.
+
+**Get the latest release.** Download `explorer-<version>.zip` from the
+[Releases page](https://github.com/ismetozalp/explorer/releases/latest)
+(click the `.zip` under "Assets"), or fetch it from the terminal — this
+grabs the newest release into the current directory, whatever the version:
 
 ```bash
-sudo cp -r explorer /usr/share/cockpit/explorer
-sudo systemctl try-restart cockpit
+curl -s https://api.github.com/repos/ismetozalp/explorer/releases/latest \
+  | grep browser_download_url \
+  | cut -d '"' -f 4 \
+  | xargs curl -L -O
 ```
 
-Or from the release zip:
+Prefer `wget`?
+
+```bash
+wget "$(curl -s https://api.github.com/repos/ismetozalp/explorer/releases/latest \
+  | grep browser_download_url | cut -d '"' -f 4)"
+```
+
+**Install it** (replace `<version>` with the one you downloaded, e.g. `4.4.2`):
 
 ```bash
 unzip explorer-<version>.zip -d /tmp/
 sudo cp -r /tmp/explorer /usr/share/cockpit/explorer
+sudo systemctl try-restart cockpit
+```
+
+Once Cockpit has restarted the plugin is installed under
+`/usr/share/cockpit/explorer`, so the download and the unpacked copy are no
+longer needed — you can delete them:
+
+```bash
+rm explorer-<version>.zip
+rm -rf /tmp/explorer
+```
+
+Working from a git checkout instead? Skip the download and install straight
+from the source folder:
+
+```bash
+sudo cp -r explorer /usr/share/cockpit/explorer
 sudo systemctl try-restart cockpit
 ```
 
