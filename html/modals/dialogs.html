@@ -14,7 +14,12 @@
                 <template x-if="confirmDlg.buttons">
                     <span>
                         <template x-for="b in confirmDlg.buttons" :key="b.id">
-                            <button class="btn ms-2" :class="'btn-' + (b.variant || 'secondary')" @click="resolveConfirm(b.id)" x-text="b.label"></button>
+                            <button class="btn ms-2"
+                                    :class="b.color ? 'btn-ex-tinted' : ('btn-' + (b.variant || 'secondary'))"
+                                    :style="b.color ? ('--ex-btn-tint:' + b.color) : ''"
+                                    @click="resolveConfirm(b.id)">
+                                <span x-show="b.icon" class="me-1" x-text="b.icon"></span><span x-text="b.label"></span>
+                            </button>
                         </template>
                     </span>
                 </template>

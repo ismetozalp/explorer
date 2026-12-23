@@ -1635,6 +1635,40 @@ stdin — exactly as if the user typed it and pressed Enter. The script's
 `read` unblocks and continues. A script may prompt as many times as it
 likes. **Cancelling** a dialog aborts the script (its channel is closed).
 
+**Coloured option buttons & icons** (`type: radio`, v4.5.0+). Give any
+option its own colour and/or a leading icon, so it stands out in the
+dialog. Add parallel `colors:` / `icons:` maps keyed by the option label,
+or write options as objects:
+
+```
+===EXPLORER-PROMPT===
+type: radio
+title: Branch
+options: [master, development, feature/x]
+colors:                       # option label -> any CSS colour
+  master: "#2ea043"           # green
+  development: rebeccapurple  # named colours, rgb()/hsl() all work
+icons:                        # option label -> a short glyph / emoji
+  master: "⭐"
+  development: "🧪"
+default: master
+===EXPLORER-END===
+
+# …or, equivalently, inline per option:
+options:
+  - { label: master, color: "#2ea043", icon: "⭐" }
+  - { label: development, color: rebeccapurple, icon: "🧪" }
+  - feature/x
+```
+
+A coloured button uses an outline style (the colour tints its text and
+border, legible in both light and dark themes, and fills on hover). The
+icon is plain text shown before the label, and the value sent back on
+stdin is still the option **label** — the colour and icon are display
+only. Colours are sanitised: a value that could break out of the style
+(`;`, quotes, `url(…)`, markup) is ignored and the button falls back to
+the default style.
+
 **Multi-line text** (`type: text` with `multiline: true`) shows a textarea
 (submit with Ctrl/⌘ + Enter). Because the script still reads a single line,
 the plugin sends the answer **base64-encoded on one line** — the script

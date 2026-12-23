@@ -756,6 +756,47 @@ window.ExplorerActions = {
         }).join('\n');
     },
 
+    // Clamp a script-supplied CSS colour to a safe subset so it can't break out
+    // of the CSS custom property it's injected into. Allows hex (#rgb/#rrggbb),
+    // rgb()/rgba()/hsl()/hsla() functions, percentages and named colours; any
+    // value containing something that could terminate the declaration (;, {}, <>,
+    // quotes, url(), backslash) is rejected and dropped.
+    _safeCssColor(v) {
+        const s = String(v == null ? '' : v).trim().slice(0, 32);
+        return /^[#a-zA-Z0-9%.,()\s-]+$/.test(s) ? s : '';
+    },
+
+    // A short glyph/emoji shown before a choice button's label. Rendered as text
+    // (textContent) by the template, so there's no markup risk — just keep it to
+    // one short line.
+    _safeIcon(v) {
+        return String(v == null ? '' : v).replace(/[\r\n\t]/g, '').trim().slice(0, 8);
+    },
+
+    // Build the choice-dialog buttons for a radio/select prompt spec. Options may
+    // be plain strings, or objects ({ label|value, color, icon }); per-option
+    // colour and icon may alternatively come from parallel `colors:` / `icons:`
+    // maps keyed by the option label. The button id is the option label — that's
+    // what gets written back to the script on stdin. Pure & synchronous so it can
+    // be unit-tested without a DOM.
+    _choiceButtonsFromSpec(spec) {
+        const raw = (spec && Array.isArray(spec.options)) ? spec.options : [];
+        const asMap = (m) => (m && typeof m === 'object' && !Array.isArray(m)) ? m : {};
+        const colorMap = asMap(spec && spec.colors);
+        const iconMap = asMap(spec && spec.icons);
+        const def = (spec && spec.default != null) ? String(spec.default) : null;
+        return raw.map(o => {
+            const isObj = o && typeof o === 'object';
+            const label = String(isObj ? (o.label != null ? o.label : (o.value != null ? o.value : '')) : o);
+            const color = this._safeCssColor(isObj && o.color != null ? o.color : colorMap[label]);
+            const icon = this._safeIcon(isObj && o.icon != null ? o.icon : iconMap[label]);
+            const b = { id: label, label, variant: (def !== null && def === label) ? 'primary' : 'outline-primary' };
+            if (color) b.color = color;
+            if (icon) b.icon = icon;
+            return b;
+        });
+    },
+
     async _handleScriptPrompt(rtab, channel, yamlText) {
         let spec;
         try { spec = window.jsyaml ? jsyaml.load(this._preprocessPromptYaml(yamlText)) : JSON.parse(yamlText); }
@@ -784,12 +825,8 @@ window.ExplorerActions = {
         let answer = null;
 
         if (type === 'radio' || type === 'select' || type === 'choice') {
-            const opts = Array.isArray(spec.options) ? spec.options.map(String) : [];
-            if (!opts.length) { rtab.outputLines.push('[explorer] radio prompt has no options; aborting\n'); try { channel.close('cancelled'); } catch (e) {} return; }
-            const buttons = opts.map(o => ({
-                id: o, label: o,
-                variant: (spec.default != null && String(spec.default) === o) ? 'primary' : 'outline-primary',
-            }));
+            const buttons = this._choiceButtonsFromSpec(spec);
+            if (!buttons.length) { rtab.outputLines.push('[explorer] radio prompt has no options; aborting\n'); try { channel.close('cancelled'); } catch (e) {} return; }
             const choice = await this.askChoice(title, message, buttons);
             if (choice == null || choice === false || choice === 'cancel') { try { channel.close('cancelled'); } catch (e) {} return; }
             answer = String(choice);

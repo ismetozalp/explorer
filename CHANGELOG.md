@@ -2,6 +2,18 @@
 
 All notable changes to the Explorer Cockpit plugin are recorded here.
 
+## 4.5.0
+
+- **Coloured buttons and icons in interactive-script prompts.** A `type: radio`
+  prompt in the Script Prompt Protocol can now give each option its own colour
+  and a leading icon (emoji/glyph), so important choices stand out — e.g. a
+  deploy script can show `master` in green and `development` in magenta, each
+  with an icon. Specify them with parallel `colors:` / `icons:` maps keyed by
+  the option label, or as inline option objects (`{ label, color, icon }`).
+  Colours use a legible outline style in both themes, and are sanitised so a
+  script can't break the dialog's styling. See the Script Prompt Protocol
+  section in the README.
+
 ## 4.4.2
 
 - **No more white flash when opening Explorer in a dark Cockpit.** Explorer now

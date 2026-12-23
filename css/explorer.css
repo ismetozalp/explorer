@@ -2083,3 +2083,21 @@ html, body { max-width: 100%; }
 .agent-sess-row:first-child { border-top: 0; }
 .agent-sess-title { flex: 1 1 auto; }
 @media (max-width: 640px) { .agent-proj-latest { margin-left: 0; width: 100%; } .agent-proj-title { max-width: 12rem; } }
+
+/* Script Prompt Protocol choice buttons that carry a script-supplied colour
+   (radio/select options with `colors:`/`icons:`). Outline style driven by the
+   --ex-btn-tint custom property so arbitrary colours stay legible in both the
+   light and dark themes; fills on hover/focus/active. See the Script Prompt
+   Protocol section in README.md. */
+.btn-ex-tinted {
+    color: var(--ex-btn-tint);
+    border-color: var(--ex-btn-tint);
+    background-color: transparent;
+}
+.btn-ex-tinted:hover,
+.btn-ex-tinted:focus,
+.btn-ex-tinted:active {
+    color: #fff;
+    background-color: var(--ex-btn-tint);
+    border-color: var(--ex-btn-tint);
+}
