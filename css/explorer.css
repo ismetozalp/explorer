@@ -2093,6 +2093,12 @@ html, body { max-width: 100%; }
     color: var(--ex-btn-tint);
     border-color: var(--ex-btn-tint);
     background-color: transparent;
+    /* Carry the tint into the background too, so a favourite reads as a filled
+       colour chip (not just a coloured outline) and stands out from the plain
+       outline buttons around it. Faint enough that the tint-coloured label stays
+       legible for any hue; older engines without color-mix keep the transparent
+       fallback above. */
+    background-color: color-mix(in srgb, var(--ex-btn-tint) 24%, transparent);
 }
 .btn-ex-tinted:hover,
 .btn-ex-tinted:focus,

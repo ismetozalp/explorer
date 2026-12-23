@@ -40,7 +40,8 @@ bridge.
 - 🐙 **GitHub** via the `gh` CLI — PRs, branches, a commit browser, and
   one-click publish.
 - ⚙️ **Custom actions** — run your own shell commands on selected files, with
-  streaming output, interactive prompts, and admin elevation.
+  streaming output, interactive prompts (now with **colour-coded buttons &
+  icons**, v4.5), and admin elevation.
 - 🧰 **System tools** — an `/etc/fstab` mounts editor (with SMB/NFS discovery),
   a GRUB editor, archive create/extract, and admin-aware uploads.
 
@@ -1661,11 +1662,13 @@ options:
   - feature/x
 ```
 
-A coloured button uses an outline style (the colour tints its text and
-border, legible in both light and dark themes, and fills on hover). The
-icon is plain text shown before the label, and the value sent back on
-stdin is still the option **label** — the colour and icon are display
-only. Colours are sanitised: a value that could break out of the style
+A coloured button carries the colour on its text, border, **and a soft
+tinted background**, so it reads as a filled colour chip that stands out
+from the plain buttons around it — legible in both light and dark themes,
+and filling solid on hover. (On older engines without CSS `color-mix` it
+degrades gracefully to a coloured outline.) The icon is plain text shown
+before the label, and the value sent back on stdin is still the option
+**label** — the colour and icon are display only. Colours are sanitised: a value that could break out of the style
 (`;`, quotes, `url(…)`, markup) is ignored and the button falls back to
 the default style.
 
