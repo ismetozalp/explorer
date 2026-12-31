@@ -7,3 +7,6 @@ explorer-*.zip
 # per-line lcov it is generated from is regenerated on demand and is not.
 coverage/
 code-census.pdf
+
+# Release notes live only on GitHub releases, never committed (Ismet, 28/12)
+RELEASE_NOTES*.md
